@@ -330,6 +330,10 @@ def send_text(chat_id: int, text: str) -> None:
 # хранится в самом репозитории (logs/stats.json) и подгружается при старте.
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")
+# Токен для ЧУЖИХ репозиториев (журнал): автоматический GITHUB_TOKEN
+# действует только внутри своего репозитория, поэтому для записи журнала
+# в приватный репозиторий нужен отдельный токен (секрет JOURNAL_TOKEN).
+JOURNAL_TOKEN = os.environ.get("JOURNAL_TOKEN", "")
 STATS_FILE = os.path.join(LOG_DIR, "stats.json")
 
 
@@ -363,9 +367,12 @@ def _gh_request(path: str, payload: dict | None = None,
     if not (GITHUB_TOKEN and GITHUB_REPOSITORY):
         return None
     target = repo or GITHUB_REPOSITORY
+    # для чужого репозитория (журнал) нужен свой токен
+    token = (JOURNAL_TOKEN or GITHUB_TOKEN) if target != GITHUB_REPOSITORY \
+        else GITHUB_TOKEN
     url = f"https://api.github.com/repos/{target}/contents/{path}"
     headers = {
-        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "User-Agent": "tg-bot",
         "Content-Type": "application/json",
