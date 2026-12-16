@@ -24,4 +24,5 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          JOURNAL_TOKEN: ${{ secrets.JOURNAL_TOKEN }}
         run: python -u bot.py
